@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Will you be my Valentine?</title>
+  <style>
+    :root{
+      --bg1:#ffeff6;
+      --bg2:#ffe0ec;
+      --card:#ffffff;
+      --text:#241b2f;
+      --pink:#ff4d8d;
+      --pink2:#ff77a6;
+      --shadow: 0 20px 60px rgba(40, 10, 35, .18);
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 20% 10%, var(--bg2), transparent 60%),
+                  radial-gradient(900px 600px at 80% 90%, #ffd1e3, transparent 55%),
+                  linear-gradient(160deg, var(--bg1), #fff);
+      overflow:hidden;
+    }
+
+    /* Floating hearts */
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.8;
+    }
+    .heart{
+      position:absolute;
+      width:18px;
+      height:18px;
+      transform: rotate(45deg);
+      background: rgba(255, 77, 141, .25);
+      border-radius: 3px;
+      animation: floatUp linear infinite;
+      filter: blur(.2px);
+    }
+    .heart::before,
+    .heart::after{
+      content:"";
+      position:absolute;
+      width:18px;
+      height:18px;
+      background: inherit;
+      border-radius:50%;
+    }
+    .heart::before{ left:-9px; top:0; }
+    .heart::after{ left:0; top:-9px; }
+
+    @keyframes floatUp{
+      0%{ transform: translateY(30px) rotate(45deg) scale(.9); opacity:0; }
+      10%{ opacity:.9; }
+      100%{ transform: translateY(-110vh) rotate(45deg) scale(1.15); opacity:0; }
+    }
+
+    /* Center card */
+    .wrap{
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+    .card{
+      width:min(560px, 92vw);
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 28px 22px 22px;
+      text-align:center;
+      position:relative;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding: 8px 14px;
+      background: rgba(255, 77, 141, .12);
+      border: 1px solid rgba(255, 77, 141, .22);
+      border-radius:999px;
+      font-weight:700;
+      letter-spacing:.2px;
+      color:#7b1a49;
+      margin-bottom:16px;
+    }
+    .spark{ width:10px; height:10px; border-radius:50%; background: var(--pink); box-shadow: 0 0 0 6px rgba(255,77,141,.18); }
+
+    h1{
+      margin: 10px 0 6px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height:1.05;
+      letter-spacing:-.6px;
+    }
+    p{
+      margin: 10px 0 18px;
+      font-size: 16px;
+      opacity:.8;
+    }
+
+    .btnRow{
+      position:relative;
+      height:86px;
+      display:grid;
+      place-items:center;
+    }
+
+    .btn{
+      border:0;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 16px;
+      padding: 14px 20px;
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #yesBtn{
+      background: linear-gradient(135deg, var(--pink), var(--pink2));
+      color:white;
+      box-shadow: 0 14px 30px rgba(255,77,141,.35);
+      min-width: 140px;
+    }
+    #yesBtn:hover{ transform: translateY(-1px) scale(1.02); }
+    #yesBtn:active{ transform: translateY(1px) scale(.99); }
+
+    /* No button moves around */
+    #noBtn{
+      position:absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(36, 27, 47, .06);
+      color: rgba(36, 27, 47, .82);
+      box-shadow: 0 10px 26px rgba(20, 10, 25, .08);
+      min-width: 120px;
+    }
+    #noBtn:hover{ transform: translate(-50%, -50%) scale(1.01); }
+
+    /* Overlay / yay */
+    #overlay{
+      position:fixed;
+      inset:0;
+      display:none;
+      place-items:center;
+      background: radial-gradient(900px 600px at 50% 40%, rgba(255,255,255,.88), rgba(255,240,248,.92));
+      z-index:50;
+      padding: 24px;
+    }
+    #overlay.show{ display:grid; }
+
+    .yay{
+      width:min(720px, 94vw);
+      text-align:center;
+      padding: 18px;
+    }
+    .yay h2{
+      margin:0;
+      font-size: clamp(56px, 9vw, 110px);
+      letter-spacing:-1.2px;
+      color: var(--pink);
+      text-shadow: 0 20px 60px rgba(255,77,141,.22);
+      transform: scale(.2);
+      opacity:0;
+      animation: pop .65s cubic-bezier(.2, 1.2, .2, 1) forwards;
+    }
+    .yay p{
+      margin: 10px 0 0;
+      font-size: 18px;
+      opacity:.85;
+    }
+    @keyframes pop{
+      0%{ transform: scale(.2) rotate(-8deg); opacity:0; }
+      60%{ transform: scale(1.15) rotate(2deg); opacity:1; }
+      100%{ transform: scale(1) rotate(0); opacity:1; }
+    }
+
+    canvas#confetti{
+      position:fixed;
+      inset:0;
+      z-index:40;
+      pointer-events:none;
+    }
+
+    .footer{
+      margin-top: 18px;
+      font-size: 12px;
+      opacity:.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" id="hearts"></div>
+
+  <canvas id="confetti"></canvas>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="badge"><span class="spark"></span> Valentine Mode</div>
+      <h1>Will you be my Valentine? 💖</h1>
+      <p>(Choose wisely 😌)</p>
+
+      <div class="btnRow" id="btnArea">
+        <button class="btn" id="yesBtn" aria-label="Yes">Yes 💘</button>
+        <button class="btn" id="noBtn" aria-label="No">No 😭</button>
+      </div>
+
+      <div class="footer">Tip: On phone, try to tap “No” 😉</div>
+    </div>
+  </div>
+
+  <div id="overlay" role="dialog" aria-modal="true" aria-label="Yay">
+    <div class="yay">
+      <h2>YAYYY!!!</h2>
+      <p>Best decision ever 💞</p>
+    </div>
+  </div>
+
+  <script>
+    // --- Floating hearts background ---
+    const hearts = document.getElementById('hearts');
+    const HEART_COUNT = 22;
+    for (let i = 0; i < HEART_COUNT; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      const left = Math.random() * 100;
+      const delay = Math.random() * 6;
+      const dur = 6 + Math.random() * 8;
+      const size = 10 + Math.random() * 18;
+      h.style.left = left + 'vw';
+      h.style.bottom = (-10 - Math.random() * 40) + 'px';
+      h.style.animationDelay = delay + 's';
+      h.style.animationDuration = dur + 's';
+      h.style.width = size + 'px';
+      h.style.height = size + 'px';
+      hearts.appendChild(h);
+    }
+
+    // --- No button dodging logic ---
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const btnArea = document.getElementById('btnArea');
+
+    function moveNoButton() {
+      const areaRect = btnArea.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      // Keep it inside the button area, but away from center a bit.
+      const padding = 8;
+      const maxX = areaRect.width - btnRect.width - padding * 2;
+      const maxY = areaRect.height - btnRect.height - padding * 2;
+
+      const x = padding + Math.random() * Math.max(0, maxX);
+      const y = padding + Math.random() * Math.max(0, maxY);
+
+      // Place using left/top in the btnArea coordinate space
+      noBtn.style.left = x + 'px';
+      noBtn.style.top = y + 'px';
+      noBtn.style.transform = 'translate(0, 0)';
+    }
+
+    // Move when user tries to hover or touch it
+    ['mouseenter', 'mouseover', 'pointerenter', 'touchstart'].forEach(evt => {
+      noBtn.addEventListener(evt, (e) => {
+        e.preventDefault();
+        moveNoButton();
+      }, { passive: false });
+    });
+
+    // Also move if they try to click
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    // Initialize a slightly offset position
+    requestAnimationFrame(moveNoButton);
+
+    // --- Confetti blast ---
+    const overlay = document.getElementById('overlay');
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = window.innerWidth + 'px';
+      canvas.style.height = window.innerHeight + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function rand(min, max) { return min + Math.random() * (max - min); }
+
+    let particles = [];
+    let animId = null;
+
+    function makeBlast() {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.45;
+      const count = 220;
+      const colors = ['#ff4d8d', '#ff77a6', '#ffb3c9', '#7c3aed', '#22c55e', '#f59e0b', '#60a5fa'];
+
+      particles = Array.from({ length: count }, () => {
+        const angle = rand(-Math.PI, 0); // upward hemisphere
+        const speed = rand(5, 14);
+        return {
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed * rand(.8, 1.2),
+          vy: Math.sin(angle) * speed * rand(.8, 1.2),
+          g: rand(0.08, 0.16),
+          rot: rand(0, Math.PI),
+          vr: rand(-0.25, 0.25),
+          size: rand(4, 10),
+          life: rand(70, 120),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          shape: Math.random() < 0.55 ? 'rect' : 'circle'
+        };
+      });
+
+      let frame = 0;
+      const start = performance.now();
+
+      function tick(now) {
+        frame++;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        particles.forEach(p => {
+          p.vy += p.g;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          p.life -= 1;
+
+          const alpha = Math.max(0, Math.min(1, p.life / 110));
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          if (p.shape === 'rect') {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * rand(.7, 1.4));
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        ctx.globalAlpha = 1;
+        particles = particles.filter(p => p.life > 0 && p.y < window.innerHeight + 60);
+
+        if (particles.length > 0 && (now - start) < 2800) {
+          animId = requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+      }
+
+      if (animId) cancelAnimationFrame(animId);
+      animId = requestAnimationFrame(tick);
+    }
+
+    yesBtn.addEventListener('click', () => {
+      overlay.classList.add('show');
+      makeBlast();
+
+      // Make the card fade a bit behind the overlay
+      document.getElementById('card').style.filter = 'blur(2px)';
+      document.getElementById('card').style.opacity = '0.35';
+    });
+
+    // Allow closing overlay by clicking anywhere (optional)
+    overlay.addEventListener('click', () => {
+      overlay.classList.remove('show');
+      document.getElementById('card').style.filter = 'none';
+      document.getElementById('card').style.opacity = '1';
+    });
+  </script>
+</body>
+</html>
+
